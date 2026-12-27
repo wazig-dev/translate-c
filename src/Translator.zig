@@ -3445,8 +3445,9 @@ fn transBuiltinCall(
         else => unreachable,
     };
 
-    const arg_nodes = try t.arena.alloc(ZigNode, call.args.len);
-    for (call.args, arg_nodes) |c_arg, *zig_arg| {
+    const args = call.args[0..@min(call.args.len, builtin.max_args orelse call.args.len)];
+    const arg_nodes = try t.arena.alloc(ZigNode, args.len);
+    for (args, arg_nodes) |c_arg, *zig_arg| {
         zig_arg.* = try t.transExpr(scope, c_arg, .used);
     }
 
