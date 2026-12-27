@@ -9,8 +9,8 @@
 
     .dependencies = .{
         .aro = .{
-            .url = "git+https://github.com/wazig-dev/arocc#630d99ed60fe61ccabe721f1af60881f8b2adde3",
-            .hash = "aro-0.0.0-JSD1QvCRNwC2O1Jkop9TO6sXb1U1vhrH8FnYK1VdEMKn",
+            .url = "git+https://github.com/wazig-dev/arocc#9ad15a3adb12c8dd087e675e8bcb9aac17dc37ae",
+            .hash = "aro-1.0.0-zsf-JSD1QiWLNwDaDfiFDDJLJ1cILzvb09XPhh0FKdz2stCP",
         },
     },
 
