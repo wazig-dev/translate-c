@@ -42,7 +42,7 @@ struct horch {
 // pub const struct_bar = extern struct {
 //     a: u8 align(2),
 //     b: c_int align(2),
-//     c: c_longlong align(1),
+//     c: c_longlong align(2),
 // };
 //
 // pub const bar = struct_bar;
