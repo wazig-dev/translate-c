@@ -41,8 +41,21 @@ jobs:
       - name: Test (ReleaseFast)
         run: zig build test -Doptimize=ReleaseFast --summary failures
 
-      - name: Test cross-translation
-        run: zig build test -Doptimize=Debug -Dtest-cross-targets --summary failures
-
       - name: Build the examples
         run: zig build all --build-file examples/build.zig
+
+  # Compiles every test for many targets, which takes much longer than the other tests.
+  # To run it for a branch: gh workflow run ci.yml --ref <branch>
+  cross-targets:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: mlugg/setup-zig@v2
+        with:
+          version: 0.17.1
+
+      - name: Test cross-translation
+        run: zig build test -Doptimize=Debug -Dtest-cross-targets --summary failures
