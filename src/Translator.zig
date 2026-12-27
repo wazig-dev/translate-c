@@ -902,7 +902,7 @@ fn transVarDecl(t: *Translator, scope: *Scope, variable: Node.Variable, decl_nod
     };
 
     const array_ty = variable.qt.get(t.comp, .array);
-    var is_const = variable.qt.@"const" or (array_ty != null and array_ty.?.elem.@"const");
+    var is_const = variable.qt.qualifiers(t.comp).@"const";
     var is_extern = variable.storage_class == .@"extern";
 
     var self_referential = false;
@@ -1213,8 +1213,9 @@ fn transType(t: *Translator, scope: *Scope, qt: QualType, source_loc: TokenIndex
             const child_qt = pointer_ty.child;
 
             const is_fn_proto = child_qt.is(t.comp, .func);
-            const is_const = is_fn_proto or child_qt.@"const";
-            const is_volatile = child_qt.@"volatile";
+            const child_quals = child_qt.qualifiers(t.comp);
+            const is_const = is_fn_proto or child_quals.@"const";
+            const is_volatile = child_quals.@"volatile";
             const elem_type = try t.transType(scope, child_qt, source_loc);
             const ptr_info: @FieldType(ast.Payload.Pointer, "data") = .{
                 .is_const = is_const,
@@ -1237,9 +1238,10 @@ fn transType(t: *Translator, scope: *Scope, qt: QualType, source_loc: TokenIndex
             switch (array_ty.len) {
                 .incomplete, .unspecified_variable => {
                     const elem_type = try t.transType(scope, elem_qt, source_loc);
+                    const elem_quals = elem_qt.qualifiers(t.comp);
                     return ZigTag.c_pointer.create(t.arena, .{
-                        .is_const = elem_qt.@"const",
-                        .is_volatile = elem_qt.@"volatile",
+                        .is_const = elem_quals.@"const",
+                        .is_volatile = elem_quals.@"volatile",
                         .is_allowzero = false,
                         .elem_type = elem_type,
                     });
@@ -2702,10 +2704,12 @@ fn transCastExpr(
 
                 const src_elem = operand_qt.childType(t.comp);
                 const dest_elem = dest_qt.childType(t.comp);
-                if ((src_elem.@"const" or src_elem.is(t.comp, .func)) and !dest_elem.@"const") {
+                const src_quals = src_elem.qualifiers(t.comp);
+                const dest_quals = dest_elem.qualifiers(t.comp);
+                if ((src_quals.@"const" or src_elem.is(t.comp, .func)) and !dest_quals.@"const") {
                     casted = try ZigTag.const_cast.create(t.arena, casted);
                 }
-                if (src_elem.@"volatile" and !dest_elem.@"volatile") {
+                if (src_quals.@"volatile" and !dest_quals.@"volatile") {
                     casted = try ZigTag.volatile_cast.create(t.arena, casted);
                 }
                 break :bitcast casted;
